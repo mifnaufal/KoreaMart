@@ -1,64 +1,134 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import CategoryFilter from "@/components/CategoryFilter";
+import Navbar from "@/components/Navbar";
+import ProductGrid from "@/components/ProductGrid";
+import SearchBar from "@/components/SearchBar";
+import { fetchCategories, fetchProducts } from "@/lib/api";
+import { Product } from "@/types/product";
 
 export default function Home() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [categories, setCategories] = useState<string[]>(["Semua"]);
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
+  const [search, setSearch] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const [productRes, categoryRes] = await Promise.all([
+          fetchProducts(undefined, search),
+          fetchCategories(),
+        ]);
+        const filtered = selectedCategory === "Semua"
+          ? productRes.data
+          : productRes.data.filter((p) => p.category_name === selectedCategory);
+        setProducts(filtered);
+        setCategories(categoryRes);
+      } catch {
+        setError("Gagal mengambil produk. Coba lagi.");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [selectedCategory, search, reloadKey]);
+
+  const handleRetry = () => {
+    setReloadKey((prev) => prev + 1);
+  };
+
+  const content = useMemo(() => {
+    if (loading) {
+      return (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <div key={idx} className="hf-card aspect-square animate-pulse rounded-2xl" />
+          ))}
+        </div>
+      );
+    }
+    if (error) {
+      return (
+        <div className="hf-card rounded-2xl p-6 text-center">
+          <p className="text-[#7f2f0b]">{error}</p>
+          <button
+            onClick={handleRetry}
+            className="mt-3 rounded-xl bg-gradient-to-r from-[#C8410A] to-[#F4632A] px-4 py-2 font-bold text-white"
+          >
+            Retry
+          </button>
+        </div>
+      );
+    }
+    if (products.length === 0) {
+      return (
+        <p className="hf-card rounded-2xl p-6 text-center text-[#7f2f0b]">
+          Produk tidak ditemukan. Coba keyword lain ya.
+        </p>
+      );
+    }
+    return <ProductGrid products={products} />;
+  }, [loading, error, products]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="relative overflow-hidden">
+      <div className="hf-bg-badge hf-bg-badge-left" />
+      <div className="hf-bg-badge hf-bg-badge-right" />
+      <Navbar />
+      <main className="mx-auto max-w-6xl px-3 py-4">
+        <section className="grid gap-4 sm:grid-cols-2">
+          <div className="hf-card hf-dotgrid relative overflow-hidden p-5 sm:p-6">
+            <p className="mb-2 inline-flex rounded-md border-2 border-[#1f130e] bg-[#ffe3c8] px-2 py-0.5 text-xs font-black uppercase text-[#1f130e]">
+              Korean Style
+            </p>
+            <h1 className="hf-display text-5xl leading-[0.85] text-[#ff5a00] sm:text-7xl">
+              Hidayah
+              <span className="block text-[#1f130e]">Food</span>
+            </h1>
+            <p className="mt-3 text-sm font-semibold text-[#5f3a24]">
+              Belanja bahan masak Indonesia di Korea. Cepat, jelas, langsung checkout WhatsApp.
+            </p>
+          </div>
+          <div className="hf-card overflow-hidden p-0">
+            <div className="h-full bg-[#5b1f13] p-5 sm:p-6 text-[#fff8ed]">
+              <h2 className="hf-display text-3xl leading-none">Eat well, cook well</h2>
+              <p className="mt-2 text-sm font-semibold text-[#ffd6bd]">
+                Produk halal, bumbu nusantara, mie, minuman, dan kebutuhan dapur pilihan.
+              </p>
+              <div className="mt-4 space-y-1.5">
+                <p className="hf-strip px-3 py-1.5 text-base">Promo hari ini</p>
+                <p className="hf-strip px-3 py-1.5 text-base">Best seller</p>
+                <p className="hf-strip px-3 py-1.5 text-base">Diskon kategori</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div className="hf-strip mt-4 overflow-hidden py-1.5 text-center text-base">
+          Halal • Indonesian groceries • Seoul delivery
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="mt-4 space-y-3">
+          <SearchBar value={search} onChange={setSearch} />
+          <CategoryFilter
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onSelect={setSelectedCategory}
+          />
         </div>
+        <section className="mt-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="hf-display text-3xl text-[#1f130e]">Products</h2>
+            <span className="rounded-md border-2 border-[#1f130e] bg-[#fff7e8] px-2 py-0.5 text-xs font-black uppercase">
+              {products.length} items
+            </span>
+          </div>
+          {content}
+        </section>
       </main>
     </div>
   );
