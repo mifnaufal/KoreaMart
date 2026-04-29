@@ -81,7 +81,7 @@ export default function Home() {
       <div className="hf-bg-badge hf-bg-badge-left" />
       <div className="hf-bg-badge hf-bg-badge-right" />
       <Navbar />
-      <main className="mx-auto max-w-6xl px-3 py-4">
+      <main className="mx-auto w-full max-w-screen-2xl px-4 py-4 sm:px-6 lg:px-8">
         <section className="grid gap-4 sm:grid-cols-2">
           <div className="hf-card hf-dotgrid relative overflow-hidden p-5 sm:p-6">
             <p className="mb-2 inline-flex rounded-md border-2 border-[#1f130e] bg-[#ffe3c8] px-2 py-0.5 text-xs font-black uppercase text-[#1f130e]">

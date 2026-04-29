@@ -15,7 +15,7 @@ export interface Product {
   base_price: string;
   harga_coret: string;
   stock: string;
-  weight: string;
+  berat_gram: string;
   created_at: string;
   images: ProductImage[];
 }

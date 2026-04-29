@@ -7,7 +7,6 @@ import { useCart } from "@/lib/cart";
 import {
   adaDiskon,
   formatHarga,
-  formatHargaIDR,
   getHargaCoret,
   getHargaJual,
   hitungDiskonPersen,
@@ -60,7 +59,6 @@ export default function ProductCard({ product }: ProductCardProps) {
         <p className="hf-display text-2xl leading-none text-[#ff5a00] sm:text-3xl">
           {formatHarga(getHargaJual(product))}
         </p>
-        <p className="text-[10px] font-semibold text-[#7e5f4d]">{formatHargaIDR(getHargaJual(product))}</p>
       </div>
       {!item ? (
         <button

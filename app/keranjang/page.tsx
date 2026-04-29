@@ -5,7 +5,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { BASE_IMG } from "@/lib/api";
 import { useCart } from "@/lib/cart";
-import { formatHarga, formatHargaIDR, getHargaJual } from "@/lib/price";
+import { formatHarga, getHargaJual } from "@/lib/price";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, totalItems, totalHarga } = useCart();
@@ -33,7 +33,6 @@ export default function CartPage() {
                 <div>
                   <p className="font-extrabold text-[#402312]">{item.product.name}</p>
                   <p className="text-sm text-[#7a4c31]">{formatHarga(getHargaJual(item.product))}</p>
-                  <p className="text-xs font-semibold text-[#9a6b50]">{formatHargaIDR(getHargaJual(item.product))}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <button className="rounded-lg border border-orange-200 bg-white px-2" onClick={() => updateQty(item.product.id, item.qty - 1)}>-</button>
                     <span className="font-black text-[#7f2f0b]">{item.qty}</span>
@@ -47,7 +46,6 @@ export default function CartPage() {
             <div className="hf-card rounded-3xl p-5">
               <p className="text-[#7f2f0b]">Total item: {totalItems()}</p>
               <p className="text-2xl font-black text-[#3d220f]">Total: {formatHarga(totalHarga())}</p>
-              <p className="text-xs font-semibold text-[#7a4c31]">{formatHargaIDR(totalHarga())}</p>
               <div className="mt-3 flex gap-3">
                 <Link href="/checkout" className="rounded-xl bg-gradient-to-r from-[#C8410A] to-[#F4632A] px-4 py-2 font-bold text-white">
                   Lanjut ke Checkout

@@ -11,7 +11,6 @@ import { useCart } from "@/lib/cart";
 import {
   adaDiskon,
   formatHarga,
-  formatHargaIDR,
   getHargaCoret,
   getHargaJual,
   hitungDiskonPersen,
@@ -38,8 +37,8 @@ export default function ProductDetailPage() {
     if (params.id) load();
   }, [params.id]);
 
-  if (loading) return <div className="p-8 text-center text-[#7f2f0b]">Loading...</div>;
-  if (!product) return <div className="p-8 text-center text-[#7f2f0b]">Produk tidak ditemukan.</div>;
+  if (loading) return <div className="p-8 text-center text-[#7f2f0b]">Memuat detail produk...</div>;
+  if (!product) return <div className="p-8 text-center text-[#7f2f0b]">Produk tidak ditemukan. Silakan kembali ke katalog.</div>;
 
   const habis = isHabis(product);
 
@@ -47,47 +46,85 @@ export default function ProductDetailPage() {
     <div className="relative overflow-hidden">
       <div className="pointer-events-none absolute -right-16 top-20 h-72 w-72 rounded-full bg-orange-200/30 blur-3xl" />
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto w-full max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
         <p className="mb-4 text-sm text-[#9b6f55]">
-          <Link href="/" className="hover:text-[#C8410A]">Beranda</Link> &gt; {product.category_name} &gt; {product.name}
+          <Link href="/" className="font-semibold hover:text-[#C8410A]">Beranda</Link> &gt; {product.category_name} &gt; {product.name}
         </p>
-        <div className="grid gap-6 md:grid-cols-2">
-          <ImageGallery product={product} />
-          <div className="hf-card rounded-3xl p-5 md:p-6">
-            <h1 className="text-2xl font-black text-[#381d0f]">{product.name}</h1>
-            <p className="mt-2 inline-block rounded-full bg-[#FFF0E2] px-3 py-1 text-sm font-semibold text-[#9a3309]">
-              {product.category_name}
+        <div className="grid gap-8 xl:grid-cols-[1.15fr_0.85fr]">
+          <div className="space-y-6">
+            <ImageGallery product={product} />
+            <div className="rounded-3xl border border-orange-100 bg-[#fff7e8] p-6 shadow-[4px_4px_0_rgba(31,19,14,0.08)]">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6f55]">Detail Produk</p>
+                  <h2 className="mt-2 text-lg font-black text-[#381d0f]">Informasi singkat</h2>
+                </div>
+                <p className="rounded-full bg-[#FFF0E2] px-3 py-1 text-xs font-semibold text-[#9a3309]">
+                  {product.category_name}
+                </p>
+              </div>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-3xl bg-white p-4">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#9b6f55]">Stok</p>
+                  <p className="mt-2 text-base font-black text-[#381d0f]">{habis ? "Habis" : product.stock}</p>
+                </div>
+                <div className="rounded-3xl bg-white p-4">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#9b6f55]">Harga</p>
+                  <p className="mt-2 text-base font-black text-[#C8410A]">{formatHarga(getHargaJual(product))}</p>
+                </div>
+                {adaDiskon(product) && (
+                  <div className="rounded-3xl bg-white p-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#9b6f55]">Diskon</p>
+                    <p className="mt-2 text-base font-black text-[#1f5f1f]">{hitungDiskonPersen(product)}%</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="hf-card rounded-[28px] p-6 xl:p-8">
+            <h1 className="text-3xl font-black text-[#381d0f]">{product.name}</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#6b422a]">
+              Selamat datang di halaman detail produk. Informasi disajikan secara lengkap untuk membantu Anda memilih bahan terbaik bagi kebutuhan dapur harian maupun sajian spesial.
             </p>
-            <p className="mt-2 text-sm text-[#6b422a]">Berat: {product.weight}</p>
-            <div className="mt-4">
+            <div className="mt-6 rounded-[28px] border border-[#F3D4BD] bg-[#fff4e7] p-5">
               {getHargaCoret(product) && (
                 <p className="text-sm text-[#af8a74] line-through">
                   {formatHarga(getHargaCoret(product) as number)}
                 </p>
               )}
-              <p className="text-3xl font-black text-[#C8410A]">{formatHarga(getHargaJual(product))}</p>
-              <p className="text-xs font-semibold text-[#7a4c31]">{formatHargaIDR(getHargaJual(product))}</p>
+              <div className="mt-2 flex flex-wrap items-end gap-3">
+                <p className="text-4xl font-black text-[#C8410A]">{formatHarga(getHargaJual(product))}</p>
+              </div>
               {adaDiskon(product) && (
-                <p className="mt-1 inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-bold text-green-700">
+                <p className="mt-3 inline-block rounded-full bg-green-100 px-3 py-1.5 text-sm font-bold text-green-700">
                   Hemat {hitungDiskonPersen(product)}%
                 </p>
               )}
             </div>
-            <p className={`mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold ${habis ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
-              {habis ? "Habis" : `Tersedia (${product.stock})`}
-            </p>
-            <div className="prose mt-6 max-w-none rounded-2xl border border-orange-100 bg-white p-4">
-              <ReactMarkdown>{product.description || "-"}</ReactMarkdown>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <span className={`inline-flex items-center rounded-full px-3 py-1.5 text-sm font-bold ${habis ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
+                {habis ? "Stok Habis" : `Tersedia (${product.stock})`}
+              </span>
             </div>
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 space-y-4">
+              <div>
+                <h2 className="text-xl font-bold text-[#381d0f]">Deskripsi Produk</h2>
+                <p className="mt-2 text-sm text-[#6b422a]">Informasi produk disajikan secara lengkap agar Anda dapat menilai dan memilih produk dengan lebih percaya diri.</p>
+              </div>
+              <div className="prose max-w-none rounded-3xl border border-orange-100 bg-white p-6">
+                <ReactMarkdown>{product.description || ""}</ReactMarkdown>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
                 onClick={() => addItem(product)}
                 disabled={habis}
-                className="rounded-xl bg-gradient-to-r from-[#C8410A] to-[#F4632A] px-4 py-2 font-bold text-white transition hover:brightness-110 disabled:from-gray-300 disabled:to-gray-300"
+                className="rounded-xl bg-gradient-to-r from-[#C8410A] to-[#F4632A] px-5 py-3 text-base font-bold text-white transition hover:brightness-110 disabled:from-gray-300 disabled:to-gray-300"
               >
                 {habis ? "Stok Habis" : "Tambah ke Keranjang"}
               </button>
-              <Link href="/" className="rounded-xl border border-orange-200 bg-white px-4 py-2 font-semibold text-[#7f2f0b]">
+              <Link href="/" className="rounded-xl border border-orange-200 bg-white px-5 py-3 text-base font-semibold text-[#7f2f0b]">
                 Kembali ke Toko
               </Link>
             </div>
