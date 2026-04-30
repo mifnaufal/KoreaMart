@@ -21,7 +21,11 @@ export async function fetchProductById(id: string) {
   const { data } = await api.get<Product[]>("/products.php", {
     params: { id },
   });
-  return data[0];
+  const product = data.find((p) => p.id === id);
+  if (!product) {
+    throw new Error(`Product with id ${id} not found`);
+  }
+  return product;
 }
 
 export async function fetchCategories(): Promise<string[]> {
