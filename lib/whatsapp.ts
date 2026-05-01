@@ -21,7 +21,7 @@ export function generatePesanWA(
     })
     .join("\n\n");
 
-  const ongkosKirim = 5000 * (Number(process.env.NEXT_PUBLIC_IDR_PER_KRW || 12)); // 5000 KRW in IDR
+  const ongkosKirim = 4900;
   const totalAkhir = totalHarga + ongkosKirim;
 
   return `Halo, saya ingin memesan produk berikut:\n\n${daftarProduk}\n\nSubtotal: ${formatHarga(totalHarga)}\nOngkir: ${formatHarga(ongkosKirim)}\nTotal: ${formatHarga(totalAkhir)}\n\nNama: ${data.nama}\nHP: ${data.hp}\nAlamat: ${data.alamat}${data.catatan ? `\nCatatan: ${data.catatan}` : ""}\n\nTerima kasih!`;

@@ -1,7 +1,5 @@
 import { Product } from "@/types/product";
 
-const IDR_PER_KRW = Number(process.env.NEXT_PUBLIC_IDR_PER_KRW || 12);
-
 export function getHargaJual(product: Product): number {
   const hargaCoret = parseFloat(product.harga_coret);
   const basePrice = parseFloat(product.base_price);
@@ -29,12 +27,11 @@ export function isHabis(product: Product): boolean {
 }
 
 export function formatHarga(angka: number): string {
-  const hargaKrw = angka / IDR_PER_KRW;
   return new Intl.NumberFormat("ko-KR", {
     style: "currency",
     currency: "KRW",
     minimumFractionDigits: 0,
-  }).format(hargaKrw);
+  }).format(angka);
 }
 
 export function formatHargaIDR(angka: number): string {

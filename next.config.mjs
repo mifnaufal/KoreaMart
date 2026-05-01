@@ -1,5 +1,10 @@
 import nextPWA from "next-pwa";
 
+const apiBaseUrl =
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://api.vadr.my.id/halalmart";
+
 const withPWA = nextPWA({
   dest: "public",
   register: true,
@@ -8,6 +13,14 @@ const withPWA = nextPWA({
 });
 
 const nextConfig = {
+  async rewrites() {
+    return [
+      {
+        source: "/api/products",
+        destination: `${apiBaseUrl}/products.php`,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import CategoryFilter from "@/components/CategoryFilter";
 import Navbar from "@/components/Navbar";
 import ProductGrid from "@/components/ProductGrid";
 import SearchBar from "@/components/SearchBar";
-import { fetchCategories, fetchProducts } from "@/lib/api";
+import { fetchProducts } from "@/lib/api";
 import { Product } from "@/types/product";
 
 export default function Home() {
@@ -15,29 +16,49 @@ export default function Home() {
   const [categories, setCategories] = useState<string[]>(["Semua"]);
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [search]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
     void (async () => {
       try {
         setLoading(true);
         setError("");
-        const [productRes, categoryRes] = await Promise.all([
-          fetchProducts(undefined, search),
-          fetchCategories(),
-        ]);
-        const filtered = selectedCategory === "Semua"
-          ? productRes.data
-          : productRes.data.filter((p) => p.category_name === selectedCategory);
-        setProducts(filtered);
-        setCategories(categoryRes);
-      } catch {
+        const productRes = await fetchProducts(
+          selectedCategory,
+          debouncedSearch,
+          controller.signal,
+        );
+        setProducts(productRes.data);
+        setCategories(productRes.categories);
+      } catch (error) {
+        if (axios.isCancel(error)) {
+          return;
+        }
         setError("Gagal mengambil produk. Coba lagi.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     })();
-  }, [selectedCategory, search, reloadKey]);
+
+    return () => {
+      controller.abort();
+    };
+  }, [selectedCategory, debouncedSearch, reloadKey]);
 
   const handleRetry = () => {
     setReloadKey((prev) => prev + 1);
@@ -84,9 +105,6 @@ export default function Home() {
       <main className="mx-auto w-full max-w-screen-2xl px-4 py-4 sm:px-6 lg:px-8">
         <section className="grid gap-4 sm:grid-cols-2">
           <div className="hf-card hf-dotgrid relative overflow-hidden p-5 sm:p-6">
-            <p className="mb-2 inline-flex rounded-md border-2 border-[#1f130e] bg-[#ffe3c8] px-2 py-0.5 text-xs font-black uppercase text-[#1f130e]">
-              Korean Style
-            </p>
             <h1 className="hf-display text-5xl leading-[0.85] text-[#ff5a00] sm:text-7xl">
               Hidayah
               <span className="block text-[#1f130e]">Food</span>
